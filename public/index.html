@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediBook — Appointment Booking Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Auth View -->
+  <div id="auth-section" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">
+          <i data-lucide="calendar-check-2"></i>
+        </div>
+        <div>
+          <h1>MediBook</h1>
+          <p>Precision appointment scheduling</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab">Sign In</button>
+        <button id="tab-signup" class="auth-tab" type="button" role="tab">Create Account</button>
+      </div>
+
+      <form id="login-form" class="form">
+        <div class="field">
+          <label for="login-email">Email address</label>
+          <input type="email" id="login-email" required placeholder="name@company.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">
+          <span>Sign In</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </form>
+
+      <form id="signup-form" class="form hidden">
+        <div class="field">
+          <label for="signup-name">Full name</label>
+          <input type="text" id="signup-name" required placeholder="Sairam Reddy" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="signup-email">Email address</label>
+          <input type="email" id="signup-email" required placeholder="name@company.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="signup-phone">Phone number</label>
+          <input type="tel" id="signup-phone" required placeholder="9876543210" autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" required placeholder="Create a strong password" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="signup-submit-btn">
+          <span>Create Account</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="dashboard-section" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Fixed Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-mark sm">
+            <i data-lucide="calendar-check-2"></i>
+          </div>
+          <span class="brand-name">MediBook</span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main Navigation">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="book" type="button">
+            <i data-lucide="calendar-plus"></i>
+            <span>Book Appointment</span>
+          </button>
+          <button class="nav-item" data-view="slots" type="button">
+            <i data-lucide="clock"></i>
+            <span>Available Slots</span>
+          </button>
+          <button class="nav-item" data-view="appointments" type="button">
+            <i data-lucide="calendar-days"></i>
+            <span>My Appointments</span>
+          </button>
+          <button class="nav-item" data-view="history" type="button">
+            <i data-lucide="history"></i>
+            <span>Appointment History</span>
+          </button>
+          <button class="nav-item" data-view="profile" type="button">
+            <i data-lucide="user-cog"></i>
+            <span>Profile &amp; Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button id="logout-btn" class="nav-item nav-logout" type="button">
+          <i data-lucide="log-out"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb-wrap">
+            <span class="breadcrumb-root">MediBook</span>
+            <i data-lucide="chevron-right" class="breadcrumb-sep"></i>
+            <span id="topbar-title" class="breadcrumb-current">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <i data-lucide="search"></i>
+            <input type="search" id="global-search" placeholder="Search appointments..." />
+          </div>
+
+          <button id="notif-btn" class="icon-btn" type="button" aria-label="Notifications" title="Notifications">
+            <i data-lucide="bell"></i>
+            <span id="notif-dot" class="notif-dot hidden"></span>
+          </button>
+
+          <div class="profile-menu-wrap">
+            <button id="profile-dropdown-btn" class="profile-trigger" type="button">
+              <div class="avatar" id="topbar-avatar">U</div>
+              <span id="topbar-user-name" class="profile-name">User</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div id="profile-dropdown" class="dropdown-menu hidden">
+              <div class="dropdown-header">
+                <div id="dropdown-name" class="dropdown-name">User</div>
+                <div id="dropdown-email" class="dropdown-email">user@example.com</div>
+              </div>
+              <button class="dropdown-item" data-view="profile" type="button">
+                <i data-lucide="user"></i>
+                <span>Profile &amp; Settings</span>
+              </button>
+              <button class="dropdown-item danger" id="dropdown-logout-btn" type="button">
+                <i data-lucide="log-out"></i>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="welcome-banner">
+            <div>
+              <h1 id="welcome-heading">Welcome back</h1>
+              <p class="subtitle">Here is your real-time appointment overview and schedule.</p>
+            </div>
+            <button class="btn btn-primary" data-view="book" type="button">
+              <i data-lucide="plus"></i>
+              <span>Book New Appointment</span>
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Appointments</span>
+                <span class="kpi-icon indigo"><i data-lucide="calendar"></i></span>
+              </div>
+              <div id="kpi-total" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Upcoming</span>
+                <span class="kpi-icon amber"><i data-lucide="clock"></i></span>
+              </div>
+              <div id="kpi-upcoming" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Completed</span>
+                <span class="kpi-icon emerald"><i data-lucide="check-circle-2"></i></span>
+              </div>
+              <div id="kpi-completed" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Cancelled</span>
+                <span class="kpi-icon rose"><i data-lucide="x-circle"></i></span>
+              </div>
+              <div id="kpi-cancelled" class="kpi-value">0</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Next Upcoming Appointment</h3>
+                <button class="btn-link" data-view="appointments" type="button">View all</button>
+              </div>
+              <div id="next-appointment-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Appointment Status Overview</h3>
+              </div>
+              <div id="status-overview-box" class="status-bars"></div>
+            </div>
+          </div>
+
+          <div class="card mt-20">
+            <div class="card-header">
+              <h3>Recent Booking Activity</h3>
+              <button class="btn-link" data-view="appointments" type="button">Manage</button>
+            </div>
+            <div id="recent-activity-box"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: BOOK APPOINTMENT -->
+        <section id="view-book" class="view-section hidden">
+          <div class="section-head">
+            <div>
+              <h1>Book an Appointment</h1>
+              <p class="subtitle">Choose a date on the calendar, pick an available time slot, and confirm.</p>
+            </div>
+          </div>
+
+          <div id="booking-workspace" class="booking-grid">
+            <div class="card">
+              <div class="calendar-header">
+                <button id="cal-prev" class="icon-btn" type="button" aria-label="Previous month">
+                  <i data-lucide="chevron-left"></i>
+                </button>
+                <h3 id="cal-month-label">Month Year</h3>
+                <button id="cal-next" class="icon-btn" type="button" aria-label="Next month">
+                  <i data-lucide="chevron-right"></i>
+                </button>
+              </div>
+              <div class="calendar-weekdays">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div id="calendar-days" class="calendar-days"></div>
+              <div class="calendar-legend">
+                <span><i class="dot available"></i> Available</span>
+                <span><i class="dot selected"></i> Selected</span>
+                <span><i class="dot past"></i> Unavailable</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Select Time Slot</h3>
+                <span id="selected-date-label" class="pill-muted">Select a date</span>
+              </div>
+              <div id="book-slots-container" class="slots-grid"></div>
+
+              <form id="book-form" class="form mt-20">
+                <div class="field">
+                  <label for="book-reason">Reason / Notes (optional)</label>
+                  <input type="text" id="book-reason" placeholder="e.g., Annual checkup, consultation" />
+                </div>
+
+                <div id="booking-summary" class="summary-box hidden">
+                  <div class="summary-title">Booking Summary</div>
+                  <div class="summary-row"><span>Date</span><strong id="summary-date">—</strong></div>
+                  <div class="summary-row"><span>Time</span><strong id="summary-slot">—</strong></div>
+                  <div class="summary-row"><span>Status</span><strong>Pending</strong></div>
+                </div>
+
+                <button type="submit" id="book-submit-btn" class="btn btn-primary btn-full" disabled>
+                  <span>Confirm Booking</span>
+                  <i data-lucide="check"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Confirmation Screen -->
+          <div id="booking-confirmation" class="card confirmation-card hidden">
+            <div class="confirm-icon"><i data-lucide="check-circle-2"></i></div>
+            <h2>Appointment Booked!</h2>
+            <p class="subtitle">Your slot has been reserved and is currently <strong>Pending</strong>.</p>
+            <div id="confirm-details" class="summary-box"></div>
+            <div class="confirm-actions">
+              <button id="book-another-btn" class="btn btn-secondary" type="button">Book Another</button>
+              <button class="btn btn-primary" data-view="appointments" type="button">View My Appointments</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: AVAILABLE SLOTS -->
+        <section id="view-slots" class="view-section hidden">
+          <div class="section-head">
+            <div>
+              <h1>Available Slots</h1>
+              <p class="subtitle">Browse open time slots for any upcoming date.</p>
+            </div>
+            <div class="inline-controls">
+              <input type="date" id="slots-date-picker" />
+              <button id="slots-refresh-btn" class="btn btn-secondary" type="button">
+                <i data-lucide="refresh-cw"></i>
+                <span>Check Slots</span>
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div id="slots-page-container" class="slots-grid large"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: MY APPOINTMENTS -->
+        <section id="view-appointments" class="view-section hidden">
+          <div class="section-head">
+            <div>
+              <h1>My Appointments</h1>
+              <p class="subtitle">Search, filter, reschedule, or cancel your bookings.</p>
+            </div>
+            <button class="btn btn-primary" data-view="book" type="button">
+              <i data-lucide="plus"></i>
+              <span>New Booking</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="filters-bar">
+              <div class="filter-pills" id="status-filter-pills">
+                <button class="filter-pill active" data-status="ALL" type="button">All</button>
+                <button class="filter-pill" data-status="Pending" type="button">Pending</button>
+                <button class="filter-pill" data-status="Confirmed" type="button">Confirmed</button>
+                <button class="filter-pill" data-status="Completed" type="button">Completed</button>
+                <button class="filter-pill" data-status="Cancelled" type="button">Cancelled</button>
+              </div>
+              <div class="filter-inputs">
+                <input type="date" id="filter-date" aria-label="Filter by date" />
+                <button id="clear-filters-btn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+              </div>
+            </div>
+
+            <div id="appointments-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: HISTORY -->
+        <section id="view-history" class="view-section hidden">
+          <div class="section-head">
+            <div>
+              <h1>Appointment History</h1>
+              <p class="subtitle">Completed and cancelled appointments.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div id="history-list-wrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: PROFILE & SETTINGS -->
+        <section id="view-profile" class="view-section hidden">
+          <div class="section-head">
+            <div>
+              <h1>Profile &amp; Settings</h1>
+              <p class="subtitle">Your account information synced from the server.</p>
+            </div>
+          </div>
+          <div class="profile-grid">
+            <div class="card profile-card">
+              <div class="profile-hero">
+                <div class="avatar lg" id="profile-avatar">U</div>
+                <div>
+                  <h2 id="profile-name">User</h2>
+                  <p id="profile-email" class="subtitle">user@example.com</p>
+                </div>
+              </div>
+              <div class="profile-details">
+                <div class="detail-row"><span>User ID</span><code id="profile-id">—</code></div>
+                <div class="detail-row"><span>Phone</span><strong id="profile-phone">—</strong></div>
+                <div class="detail-row"><span>Account Status</span><span class="badge badge-Confirmed">Active</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reschedule Modal -->
+  <div id="reschedule-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Reschedule Appointment</h3>
+        <button id="close-reschedule-btn" class="icon-btn" type="button" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="reschedule-form" class="form">
+        <input type="hidden" id="reschedule-id" />
+        <div class="field">
+          <label for="reschedule-date">New Date</label>
+          <input type="date" id="reschedule-date" required />
+        </div>
+        <div class="field">
+          <label for="reschedule-slot">New Time Slot</label>
+          <select id="reschedule-slot" required></select>
+        </div>
+        <div class="field">
+          <label for="reschedule-reason">Reason / Notes</label>
+          <input type="text" id="reschedule-reason" placeholder="Optional notes" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-reschedule-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
